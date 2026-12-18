@@ -50,6 +50,13 @@ def is_prime(n):
     return True
 
 def _pollard(n):
+    """Pollard-Brent rho: returns a nontrivial factor of composite n.
+
+    Brent's cycle detection with gcd batching (64 steps per gcd, product
+    reduced every 4 steps) keeps the inner loop in cheap modular
+    multiplications. The polynomial constant c increments deterministically
+    on the rare g == n failure, so runs are reproducible.
+    """
     if n % 2 == 0:
         return 2
     if n % 3 == 0:
@@ -122,6 +129,8 @@ def factor(n):
     out = []
     if n < 2:
         return out
+    # Batch-strip small factors: one gcd against the primorial tells us
+    # whether any prime <= 1000 divides n before we trial-divide.
     if gcd(n, PRIMORIAL) > 1:
         for p in PRIMES:
             if p * p > n:
